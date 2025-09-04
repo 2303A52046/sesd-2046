@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pizza Order Builder</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #ffffff; /* White background */
+      color: #333;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .container {
+      background: #fff;
+      padding: 20px 30px;
+      border-radius: 12px;
+      box-shadow: 0px 6px 18px rgba(0,0,0,0.15);
+      width: 400px;
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #333;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    select, input[type="checkbox"] {
+      margin-top: 5px;
+    }
+    button {
+      margin-top: 20px;
+      width: 100%;
+      padding: 10px;
+      background: #0072ff;
+      border: none;
+      color: #fff;
+      font-size: 16px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #005ec4;
+    }
+    .output {
+      margin-top: 20px;
+      padding: 15px;
+      background: #f9f9f9;
+      border-left: 4px solid #0072ff;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Pizza Order Builder</h2>
+    <label for="size">Choose Size:</label>
+    <select id="size">
+      <option>Small</option>
+      <option>Medium</option>
+      <option>Large</option>
+    </select>
+
+    <label>Toppings:</label>
+    <input type="checkbox" value="Cheese"> Cheese<br>
+    <input type="checkbox" value="Mushrooms"> Mushrooms<br>
+    <input type="checkbox" value="Pepperoni"> Pepperoni<br>
+    <input type="checkbox" value="Onions"> Onions<br>
+
+    <label for="addon">Add-ons:</label>
+    <select id="addon">
+      <option>None</option>
+      <option>Extra Cheese</option>
+      <option>Garlic Bread</option>
+      <option>Cold Drink</option>
+    </select>
+
+    <label for="delivery">Payment Method:</label>
+    <select id="delivery">
+      <option>Cash on Delivery</option>
+      <option>Online Payment</option>
+    </select>
+
+    <button onclick="buildPizza()">Build Order</button>
+
+    <div id="result" class="output" style="display:none;"></div>
+  </div>
+
+  <script>
+    // Builder Pattern
+    class Pizza {
+      constructor(size, toppings, addon, delivery) {
+        this.size = size;
+        this.toppings = toppings;
+        this.addon = addon;
+        this.delivery = delivery;
+      }
+    }
+
+    class PizzaBuilder {
+      constructor() {
+        this.size = "Medium";
+        this.toppings = [];
+        this.addon = "None";
+        this.delivery = "Cash on Delivery";
+      }
+
+      setSize(size) {
+        this.size = size;
+        return this;
+      }
+      addToppings(toppings) {
+        this.toppings = toppings;
+        return this;
+      }
+      setAddon(addon) {
+        this.addon = addon;
+        return this;
+      }
+      setDelivery(delivery) {
+        this.delivery = delivery;
+        return this;
+      }
+      build() {
+        return new Pizza(this.size, this.toppings, this.addon, this.delivery);
+      }
+    }
+
+    function buildPizza() {
+      let size = document.getElementById("size").value;
+      let addon = document.getElementById("addon").value;
+      let delivery = document.getElementById("delivery").value;
+      let toppings = [];
+      document.querySelectorAll("input[type=checkbox]:checked").forEach(c => {
+        toppings.push(c.value);
+      });
+
+      // Use Builder
+      let pizza = new PizzaBuilder()
+        .setSize(size)
+        .addToppings(toppings)
+        .setAddon(addon)
+        .setDelivery(delivery)
+        .build();
+
+      document.getElementById("result").style.display = "block";
+      document.getElementById("result").innerHTML = `
+        <strong>Order Summary:</strong><br>
+        Size: ${pizza.size}<br>
+        Toppings: ${pizza.toppings.length ? pizza.toppings.join(", ") : "None"}<br>
+        Add-on: ${pizza.addon}<br>
+        Payment Method: ${pizza.delivery}
+      `;
+    }
+  </script>
+</body>
+</html>
